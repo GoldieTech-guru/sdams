@@ -4,7 +4,7 @@ const AppError = require('../utils/AppError');
 // available to controllers as req.valid.body / req.valid.params.
 function validate(schema, source = 'body') {
   return (req, _res, next) => {
-    const result = schema.safeParse(req[source]);
+    const result = schema.safeParse(req[source] ?? {});
 
     if (!result.success) {
       const fields = {};

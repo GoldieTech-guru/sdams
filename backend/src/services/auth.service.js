@@ -98,5 +98,39 @@ async function logout(user, ctx) {
     ipAddress: ctx.ip,
   });
 }
+async function changePassword({ userId, currentPassword, newPassword }, ctx) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const currentIsRight = await verifyPassword(currentPassword, user.passwordHash);
 
-module.exports = { register, login, logout };
+  if (!currentIsRight) {
+    await recordAudit({
+      actorId: userId,
+      action: 'PASSWORD_CHANGE_FAILED',
+      targetType: 'USER',
+      targetId: userId,
+      ipAddress: ctx.ip,
+    });
+    throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Your current password is not correct.');
+  }
+  if (currentPassword === newPassword) {
+    throw new AppError(400, 'PASSWORD_UNCHANGED', 'Choose a new password that is different from your current one.');
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { passwordHash, passwordChangedAt: new Date() },
+    });
+    await recordAudit(
+      { actorId: userId, action: 'PASSWORD_CHANGED', targetType: 'USER', targetId: userId, ipAddress: ctx.ip },
+      tx,
+    );
+  });
+
+  // A fresh session for this device. Every older session is now rejected.
+  return createSession(userId);
+}
+
+module.exports = { register, login, logout, changePassword };

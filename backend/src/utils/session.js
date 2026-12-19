@@ -9,8 +9,10 @@ const ISSUER = 'sdams-api';
 function createSession(userId) {
   // The csrf secret lives inside the signed token. The browser gets a copy in
   // the JSON response and must echo it in the X-CSRF-Token header.
+  // "at" is the creation time in milliseconds. After a password change, any
+  // session created before that moment is rejected.
   const csrf = crypto.randomBytes(32).toString('hex');
-  const token = jwt.sign({ csrf }, config.jwtSecret, {
+  const token = jwt.sign({ csrf, at: Date.now() }, config.jwtSecret, {
     algorithm: ALGORITHM,
     issuer: ISSUER,
     subject: userId,
@@ -26,7 +28,7 @@ function verifySession(token) {
 function cookieOptions() {
   return {
     httpOnly: true,
-    secure: config.nodeEnv === 'production',
+    secure: config.cookieSecure,
     sameSite: 'lax',
     path: '/',
   };

@@ -63,9 +63,10 @@ model User {
   role         Role      @default(APPLICANT)
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
+
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
-
+  passwordChangedAt DateTime?
   appointments       Appointment[]
   appointmentHistory AppointmentHistory[]
   documents          Document[]           @relation("DocumentApplicant")

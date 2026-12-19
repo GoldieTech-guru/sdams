@@ -24,4 +24,13 @@ const me = (req, res) => {
   res.status(200).json({ success: true, data: { user: req.user, csrfToken: req.csrfToken } });
 };
 
-module.exports = { register, login, logout, me };
+const changePassword = asyncHandler(async (req, res) => {
+  const { token, csrf } = await authService.changePassword(
+    { userId: req.user.id, ...req.valid.body },
+    { ip: req.ip },
+  );
+  setSessionCookie(res, token);
+  res.status(200).json({ success: true, data: { csrfToken: csrf } });
+});
+
+module.exports = { register, login, logout, me, changePassword };

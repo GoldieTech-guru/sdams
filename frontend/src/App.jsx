@@ -1,58 +1,80 @@
-import { useEffect, useState } from 'react';
-import { ShieldCheck, AlertTriangle, Loader2 } from 'lucide-react';
-import { getHealth } from './api/health';
+import { Route, Routes } from 'react-router-dom';
+import AppLayout from './layouts/AppLayout';
+import PublicLayout from './layouts/PublicLayout';
+import GuestRoute from './routes/GuestRoute';
+import RequireAuth from './routes/RequireAuth';
+import HomePage from './pages/public/HomePage';
+import SecurityPage from './pages/public/SecurityPage';
+import HelpPage from './pages/public/HelpPage';
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import NotFoundPage from './pages/NotFoundPage';
+import DashboardPage from './pages/app/DashboardPage';
+import AppointmentsPage from './pages/app/AppointmentsPage';
+import BookAppointmentPage from './pages/app/BookAppointmentPage';
+import AppointmentDetailPage from './pages/app/AppointmentDetailPage';
+import DocumentsPage from './pages/app/DocumentsPage';
+import DocumentDetailPage from './pages/app/DocumentDetailPage';
+import NotificationsPage from './pages/app/NotificationsPage';
+import QueuePage from './pages/review/QueuePage';
+import ReviewDocumentPage from './pages/review/ReviewDocumentPage';
+import StaffAppointmentsPage from './pages/review/StaffAppointmentsPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import UsersPage from './pages/admin/UsersPage';
+import TypesPage from './pages/admin/TypesPage';
+import SlotsPage from './pages/admin/SlotsPage';
+import AuditLogPage from './pages/admin/AuditLogPage';
+import ReportsPage from './pages/admin/ReportsPage';
+import AccountPage from './pages/AccountPage';
 
 export default function App() {
-  const [state, setState] = useState({ status: 'loading', data: null, error: null });
-
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((data) => {
-        if (!cancelled) setState({ status: 'ok', data, error: null });
-      })
-      .catch(() => {
-        if (!cancelled)
-          setState({ status: 'error', data: null, error: 'Cannot reach the API. Is the backend running?' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-4 flex items-center gap-3">
-          <ShieldCheck className="h-8 w-8 text-blue-900" aria-hidden="true" />
-          <h1 className="text-xl font-semibold text-blue-950">SDAMS</h1>
-        </div>
-        <p className="mb-6 text-sm text-slate-600">
-          Secure Document and Appointment Management System. Independent portfolio project using
-          fictional data.
-        </p>
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="security" element={<SecurityPage />} />
+        <Route path="help" element={<HelpPage />} />
+        <Route element={<GuestRoute />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
 
-        {state.status === 'loading' && (
-          <p className="flex items-center gap-2 text-slate-600" role="status">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking API...
-          </p>
-        )}
+      <Route element={<RequireAuth roles={['APPLICANT']} />}>
+        <Route path="app" element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="appointments" element={<AppointmentsPage />} />
+          <Route path="appointments/new" element={<BookAppointmentPage />} />
+          <Route path="appointments/:id" element={<AppointmentDetailPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
+          <Route path="documents/:id" element={<DocumentDetailPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+        </Route>
+      </Route>
 
-        {state.status === 'ok' && (
-          <p className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800" role="status">
-            API status: <strong>{state.data.status}</strong> ({state.data.service})
-          </p>
-        )}
+      <Route element={<RequireAuth roles={['VERIFICATION_OFFICER', 'ADMIN']} />}>
+        <Route path="review" element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="queue" element={<QueuePage />} />
+          <Route path="documents/:id" element={<ReviewDocumentPage />} />
+          <Route path="appointments" element={<StaffAppointmentsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="account" element={<AccountPage />} />
+        </Route>
+      </Route>
 
-        {state.status === 'error' && (
-          <p
-            className="flex items-center gap-2 rounded-md bg-red-50 p-3 text-sm text-red-800"
-            role="alert"
-          >
-            <AlertTriangle className="h-4 w-4" aria-hidden="true" /> {state.error}
-          </p>
-        )}
-      </section>
-    </main>
+      <Route element={<RequireAuth roles={['ADMIN']} />}>
+        <Route path="admin" element={<AppLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="types" element={<TypesPage />} />
+          <Route path="slots" element={<SlotsPage />} />
+          <Route path="audit" element={<AuditLogPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+        </Route>
+      </Route>
+    </Routes>
   );
 }

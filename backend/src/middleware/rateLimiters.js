@@ -15,12 +15,19 @@ function createLimiter({ windowMs, limit, message, skipSuccessfulRequests = fals
   });
 }
 
-// Only failed attempts count towards the login limit.
+// Only failed attempts count towards the login and password limits.
 const loginLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,
   message: 'Too many sign-in attempts. Please wait 15 minutes and try again.',
+});
+
+const passwordLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: 'Too many password attempts. Please wait 15 minutes and try again.',
 });
 
 const registerLimiter = createLimiter({
@@ -29,4 +36,10 @@ const registerLimiter = createLimiter({
   message: 'Too many sign-up attempts. Please try again later.',
 });
 
-module.exports = { loginLimiter, registerLimiter };
+const uploadLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  message: 'Too many uploads. Please try again later.',
+});
+
+module.exports = { loginLimiter, passwordLimiter, registerLimiter, uploadLimiter };

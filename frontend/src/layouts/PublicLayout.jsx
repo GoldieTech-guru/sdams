@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import Logo from '../components/Logo';
+import SkipLink from '../components/SkipLink';
+import ScrollToTop from '../components/ScrollToTop';
+import LinkButton from '../components/ui/LinkButton';
+import { useAuth } from '../hooks/useAuth';
+import { homeFor } from '../utils/roles';
+
+const LINKS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/security', label: 'Security' },
+  { to: '/help', label: 'Help' },
+];
+
+const navClass = ({ isActive }) =>
+  `rounded px-3 py-2 text-sm font-medium ${
+    isActive ? 'text-brand-900 underline decoration-accent-400 decoration-2 underline-offset-8' : 'text-ink-soft hover:text-brand-900'
+  }`;
+
+export default function PublicLayout() {
+  const [open, setOpen] = useState(false);
+  const { status, user } = useAuth();
+  const signedIn = status === 'authenticated';
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SkipLink />
+      <ScrollToTop />
+
+      <header className="border-b border-line bg-white/80 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link to="/" aria-label="SDAMS home" className="rounded">
+            <Logo />
+          </Link>
+
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {LINKS.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-2 md:flex">
+            {signedIn ? (
+              <LinkButton to={homeFor(user.role)}>Go to dashboard</LinkButton>
+            ) : (
+              <>
+                <LinkButton to="/login" variant="ghost">
+                  Sign in
+                </LinkButton>
+                <LinkButton to="/register">Create account</LinkButton>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="rounded p-2 text-ink md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+          </button>
+        </div>
+
+        {open && (
+          <div id="mobile-menu" className="border-t border-line bg-white px-4 py-3 md:hidden">
+            <nav aria-label="Mobile" className="flex flex-col gap-1">
+              {LINKS.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  className={navClass}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="mt-3 flex flex-col gap-2">
+              {signedIn ? (
+                <LinkButton to={homeFor(user.role)} onClick={() => setOpen(false)}>
+                  Go to dashboard
+                </LinkButton>
+              ) : (
+                <>
+                  <LinkButton to="/login" variant="secondary" onClick={() => setOpen(false)}>
+                    Sign in
+                  </LinkButton>
+                  <LinkButton to="/register" onClick={() => setOpen(false)}>
+                    Create account
+                  </LinkButton>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Outlet />
+      </main>
+
+      <footer className="border-t border-line bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:justify-between">
+          <div className="max-w-sm">
+            <Logo />
+            <p className="mt-3 text-sm text-ink-soft">
+              An independent portfolio project. It is not affiliated with any government, embassy,
+              or agency, and all data in it is fictional.
+            </p>
+          </div>
+          <nav aria-label="Footer" className="flex gap-6 text-sm text-ink-soft">
+            <Link to="/security" className="hover:text-brand-900">
+              Security
+            </Link>
+            <Link to="/help" className="hover:text-brand-900">
+              Help
+            </Link>
+            <Link to="/login" className="hover:text-brand-900">
+              Sign in
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
