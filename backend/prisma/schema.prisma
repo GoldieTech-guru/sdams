@@ -72,7 +72,7 @@ model User {
   assignedDocuments  Document[]           @relation("DocumentAssignedOfficer")
   reviews            DocumentReview[]
   notifications      Notification[]
-  auditLogs          AuditLog[]
+
 
   @@index([role])
   @@map("users")
@@ -224,9 +224,7 @@ model AuditLog {
   metadata   Json? // safe details only: never passwords, tokens, or file contents
   ipAddress  String?
   createdAt  DateTime @default(now())
-
-  actor User? @relation(fields: [actorId], references: [id])
-
+  
   @@index([createdAt])
   @@index([actorId])
   @@index([action])

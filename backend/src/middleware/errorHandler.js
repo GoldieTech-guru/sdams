@@ -8,7 +8,16 @@ function notFound(req, res) {
 }
 
 // Express recognises error handlers by their four arguments, so _next must stay.
-function errorHandler(err, _req, res, _next) {
+function errorHandler(err, _req, res, next) {
+  if (res.headersSent) return next(err);
+
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      success: false,
+      error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON.' },
+    });
+  }
+
   const status = err.status || 500;
   const isServerError = status >= 500;
 
@@ -16,14 +25,14 @@ function errorHandler(err, _req, res, _next) {
     console.error(err);
   }
 
-  res.status(status).json({
-    success: false,
-    error: {
-      code: err.code || (isServerError ? 'INTERNAL_ERROR' : 'REQUEST_ERROR'),
-      // Never leak internal details for server errors.
-      message: isServerError ? 'Something went wrong on our side.' : err.message,
-    },
-  });
+  const error = {
+    code: err.code || (isServerError ? 'INTERNAL_ERROR' : 'REQUEST_ERROR'),
+    // Never leak internal details for server errors.
+    message: isServerError ? 'Something went wrong on our side.' : err.message,
+  };
+  if (!isServerError && err.details) error.details = err.details;
+
+  return res.status(status).json({ success: false, error });
 }
 
 module.exports = { notFound, errorHandler };
