@@ -1,0 +1,24 @@
+# Development database only. The credentials below are for local development.
+# Never reuse them in any shared or production environment.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sdams-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sdams
+      POSTGRES_PASSWORD: sdams_dev_password
+      POSTGRES_DB: sdams
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - sdams_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sdams -d sdams']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sdams_pgdata:
+  

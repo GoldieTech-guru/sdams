@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  APPLICANT
+  ADMIN
+  VERIFICATION_OFFICER
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentAction {
+  BOOKED
+  RESCHEDULED
+  CANCELLED
+  STATUS_CHANGED
+}
+
+enum DocumentCategory {
+  IDENTIFICATION
+  ACADEMIC_CERTIFICATE
+  PROOF_OF_ADDRESS
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_CORRECTION
+}
+
+enum NotificationType {
+  APPOINTMENT_BOOKED
+  APPOINTMENT_RESCHEDULED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_REMINDER
+  DOCUMENT_STATUS_CHANGED
+  SYSTEM
+}
+
+// ---------- Models ----------
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique // stored lowercase by the application
+  passwordHash String
+  fullName     String
+  role         Role      @default(APPLICANT)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  appointments       Appointment[]
+  appointmentHistory AppointmentHistory[]
+  documents          Document[]           @relation("DocumentApplicant")
+  assignedDocuments  Document[]           @relation("DocumentAssignedOfficer")
+  reviews            DocumentReview[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model AppointmentType {
+  id              String   @id @default(uuid())
+  title           String
+  description     String
+  durationMinutes Int
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  slots AvailabilitySlot[]
+
+  @@map("appointment_types")
+}
+
+model AvailabilitySlot {
+  id                String   @id @default(uuid())
+  appointmentTypeId String
+  startsAt          DateTime // UTC
+  endsAt            DateTime // UTC
+  isOpen            Boolean  @default(true) // admins can close a slot without deleting it
+  createdAt         DateTime @default(now())
+
+  appointmentType AppointmentType @relation(fields: [appointmentTypeId], references: [id])
+  appointments    Appointment[]
+
+  @@unique([appointmentTypeId, startsAt])
+  @@index([startsAt])
+  @@map("availability_slots")
+}
+
+model Appointment {
+  id                 String            @id @default(uuid())
+  applicantId        String
+  slotId             String
+  status             AppointmentStatus @default(BOOKED)
+  notes              String?
+  cancellationReason String?
+  cancelledAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  applicant User                 @relation(fields: [applicantId], references: [id])
+  slot      AvailabilitySlot     @relation(fields: [slotId], references: [id])
+  documents Document[]
+  history   AppointmentHistory[]
+
+  @@index([applicantId, status])
+  @@index([slotId])
+  // A partial unique index on (slotId) WHERE status IN ('BOOKED','CONFIRMED')
+  // is added by raw SQL in the init migration (Prisma cannot express it).
+  @@map("appointments")
+}
+
+model AppointmentHistory {
+  id            String             @id @default(uuid())
+  appointmentId String
+  actorId       String?
+  action        AppointmentAction
+  fromStatus    AppointmentStatus?
+  toStatus      AppointmentStatus
+  fromSlotId    String? // plain ids (no relation) so history survives any slot clean-up
+  toSlotId      String?
+  note          String?
+  createdAt     DateTime           @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  actor       User?       @relation(fields: [actorId], references: [id])
+
+  @@index([appointmentId, createdAt])
+  @@map("appointment_history")
+}
+
+model Document {
+  id                String           @id @default(uuid())
+  applicantId       String
+  appointmentId     String?
+  category          DocumentCategory
+  originalName      String // display only, never used as a file path
+  storageKey        String           @unique // random generated name on disk
+  sizeBytes         Int
+  contentType       String // detected from file content, not from the browser
+  sha256            String?
+  status            DocumentStatus   @default(PENDING)
+  version           Int              @default(1)
+  isCurrent         Boolean          @default(true)
+  replacesId        String?          @unique // the older version this upload replaced
+  assignedOfficerId String?
+  uploadedAt        DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  applicant       User             @relation("DocumentApplicant", fields: [applicantId], references: [id])
+  assignedOfficer User?            @relation("DocumentAssignedOfficer", fields: [assignedOfficerId], references: [id])
+  appointment     Appointment?     @relation(fields: [appointmentId], references: [id])
+  replaces        Document?        @relation("DocumentVersions", fields: [replacesId], references: [id])
+  replacedBy      Document?        @relation("DocumentVersions")
+  reviews         DocumentReview[]
+
+  @@index([applicantId, isCurrent])
+  @@index([status, isCurrent])
+  @@index([assignedOfficerId])
+  @@map("documents")
+}
+
+model DocumentReview {
+  id             String         @id @default(uuid())
+  documentId     String
+  reviewerId     String
+  previousStatus DocumentStatus
+  newStatus      DocumentStatus
+  note           String?
+  createdAt      DateTime       @default(now())
+
+  document Document @relation(fields: [documentId], references: [id])
+  reviewer User     @relation(fields: [reviewerId], references: [id])
+
+  @@index([documentId, createdAt])
+  @@index([reviewerId])
+  @@map("document_reviews")
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  linkPath  String? // in-app path to open, e.g. /documents
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json? // safe details only: never passwords, tokens, or file contents
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([action])
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}
