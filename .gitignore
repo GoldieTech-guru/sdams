@@ -6,3 +6,6 @@ coverage/
 backend/storage/*
 !backend/storage/.gitkeep
 .DS_Store
+.env.prod
+*.dump
+uploads.tgz

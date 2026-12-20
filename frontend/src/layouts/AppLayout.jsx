@@ -21,10 +21,16 @@ export default function AppLayout() {
   const [signingOut, setSigningOut] = useState(false);
   const items = NAV_ITEMS[user.role] || [];
 
-  async function handleSignOut() {
+    async function handleSignOut() {
     setSigningOut(true);
-    await logout();
+    // Leave the protected area first. If the session were cleared while still inside it,
+    // the route guard would send the person to the sign-in page instead of home.
     navigate('/', { replace: true });
+    try {
+      await logout();
+    } catch {
+      // The session is cleared on this device either way.
+    }
   }
 
   return (

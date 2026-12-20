@@ -28,7 +28,7 @@ export default function SlotPicker({ slots, value, onChange }) {
                       : 'border-line bg-white text-ink hover:border-brand-400'
                   }`}
                 >
-                  {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)}
+                  {formatTime(slot.startsAt)}{'–'}{formatTime(slot.endsAt)}
                 </button>
               );
             })}

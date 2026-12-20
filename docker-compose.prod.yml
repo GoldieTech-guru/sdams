@@ -1,0 +1,58 @@
+name: sdams
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sdams
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.prod}
+      POSTGRES_DB: sdams
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sdams -d sdams']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    # No "ports": the database is reachable only from the other containers.
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: '4000'
+      FRONTEND_ORIGIN: ${PUBLIC_URL:?Set PUBLIC_URL in .env.prod}
+      DATABASE_URL: postgresql://sdams:${POSTGRES_PASSWORD}@db:5432/sdams?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.prod}
+      SESSION_HOURS: '8'
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      - uploads:/app/storage/documents
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { Link, useParams } from 'react-router-dom';
+import { useForm, useWatch } from 'react-hook-form';import { Link, useParams } from 'react-router-dom';
 import { listUsers } from '../../api/admin';
 import { downloadDocument, getDocument } from '../../api/documents';
 import { assignDocument, claimDocument, decideDocument, releaseDocument } from '../../api/reviews';
@@ -33,13 +32,12 @@ function DecisionForm({ documentId, onDone }) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm({ defaultValues: { decision: 'APPROVED', note: '' } });
   const [pending, setPending] = useState(null);
   const action = useAsyncAction();
-  const decision = watch('decision');
-
+  const decision = useWatch({ control, name: 'decision' });
   async function confirm() {
     const outcome = await action.run(() => decideDocument(documentId, pending));
     setPending(null);

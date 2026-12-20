@@ -49,7 +49,9 @@ export default function App() {
           <Route path="appointments/:id" element={<AppointmentDetailPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="documents/:id" element={<DocumentDetailPage />} />
+          <Route path="account" element={<AccountPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="account" element={<AccountPage />} />
         </Route>
       </Route>
 

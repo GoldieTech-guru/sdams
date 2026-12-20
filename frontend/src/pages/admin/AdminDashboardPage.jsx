@@ -28,10 +28,18 @@ const DOCUMENT_LABELS = {
 function Stat({ label, value, to }) {
   return (
     <Card>
-      <dt className="text-sm text-ink-soft">{label}</dt>
-      <dd className="mt-2 font-serif text-4xl font-semibold text-brand-950">{value}</dd>
+      <dl>
+        <dt className="text-sm text-ink-soft">{label}</dt>
+        <dd className="mt-2 font-serif text-4xl font-semibold text-brand-950">
+          {value}
+        </dd>
+      </dl>
+
       {to && (
-        <Link to={to} className="mt-2 inline-block text-sm font-medium text-brand-800 underline underline-offset-4">
+        <Link
+          to={to}
+          className="mt-2 inline-block text-sm font-medium text-brand-800 underline underline-offset-4"
+        >
           Open
         </Link>
       )}
@@ -72,12 +80,12 @@ export default function AdminDashboardPage() {
 
           return (
             <div className="space-y-6">
-              <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <Stat label="Documents waiting for review" value={stats.pendingDocuments} to="/review/queue" />
                 <Stat label="…of which unassigned" value={stats.unassignedPending} to="/review/queue" />
                 <Stat label="Appointments in the next 14 days" value={upcomingTotal} to="/review/appointments" />
                 <Stat label="Active accounts" value={people} to="/admin/users" />
-              </dl>
+              </div>
 
               <Card>
                 <h2 className="text-xl font-semibold">Appointments over the next 14 days</h2>

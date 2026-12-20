@@ -1,5 +1,4 @@
-const rateLimit = require('express-rate-limit');
-const config = require('../config/env');
+const { rateLimit } = require('express-rate-limit');const config = require('../config/env');
 
 function createLimiter({ windowMs, limit, message, skipSuccessfulRequests = false }) {
   return rateLimit({

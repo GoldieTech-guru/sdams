@@ -43,11 +43,12 @@ export default function BookAppointmentPage() {
     setSlotId('');
     booking.reset();
   }
+
   function chooseSlot(id) {
     setSlotId(id);
     booking.reset();
   }
-  
+
   async function handleBook() {
     const outcome = await booking.run(() => bookAppointment({ slotId, notes: notes.trim() }));
     if (outcome.ok) {
@@ -56,6 +57,41 @@ export default function BookAppointmentPage() {
       setSlotId('');
       slots.reload();
     }
+  }
+
+  function renderTypes(list) {
+    if (list.length === 0) {
+      return <p className="text-ink-soft">No appointment types are available right now.</p>;
+    }
+    return (
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="sr-only">Appointment type</legend>
+        {list.map((type) => (
+          <label
+            key={type.id}
+            className="flex cursor-pointer gap-3 rounded-lg border border-line bg-white p-4 has-checked:border-brand-700 has-checked:bg-brand-50 has-focus-visible:outline-2 has-focus-visible:outline-brand-600"
+          >
+            <input
+              type="radio"
+              name="appointment-type"
+              value={type.id}
+              checked={typeId === type.id}
+              onChange={() => chooseType(type.id)}
+              className="mt-1"
+            />
+            <span>
+              <span className="block font-medium text-ink">{type.title}</span>
+              <span className="block text-sm text-ink-soft">{type.durationMinutes} minutes</span>
+              <span className="mt-1 block text-sm text-ink-soft">{type.description}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    );
+  }
+
+  function renderSlots(data) {
+    return <SlotPicker slots={data.slots} value={slotId} onChange={chooseSlot} />;
   }
 
   return (
@@ -70,42 +106,14 @@ export default function BookAppointmentPage() {
           <Alert variant="error" title="We couldn't book that time">
             {booking.error.message}
           </Alert>
-        )}        <section aria-labelledby="step-type">
+        )}
+
+        <section aria-labelledby="step-type">
           <h2 id="step-type" className="text-xl font-semibold">
             1. Choose the type of appointment
           </h2>
           <div className="mt-4">
-            <Loadable query={types}>
-              {(list) =>
-                list.length === 0 ? (
-                  <p className="text-ink-soft">No appointment types are available right now.</p>
-                ) : (
-                  <fieldset className="grid gap-3 sm:grid-cols-2">
-                    <legend className="sr-only">Appointment type</legend>
-                    {list.map((type) => (
-                      <label
-                        key={type.id}
-                        className="flex cursor-pointer gap-3 rounded-lg border border-line bg-white p-4 has-checked:border-brand-700 has-checked:bg-brand-50 has-focus-visible:outline-2 has-focus-visible:outline-brand-600"
-                      >
-                        <input
-                          type="radio"
-                          name="appointment-type"
-                          value={type.id}
-                          checked={typeId === type.id}
-                          onChange={() => chooseType(type.id)}
-                          className="mt-1"
-                        />
-                        <span>
-                          <span className="block font-medium text-ink">{type.title}</span>
-                          <span className="block text-sm text-ink-soft">{type.durationMinutes} minutes</span>
-                          <span className="mt-1 block text-sm text-ink-soft">{type.description}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </fieldset>
-                )
-              }
-            </Loadable>
+            <Loadable query={types}>{renderTypes}</Loadable>
           </div>
         </section>
 
@@ -116,8 +124,7 @@ export default function BookAppointmentPage() {
             </h2>
             <div className="mt-4">
               {slotsReady ? (
-                <Loadable query={slots}>
-                  {({ slots: list }) => <SlotPicker slots={list} value={slotId} onChange={chooseSlot} />}                </Loadable>
+                <Loadable query={slots}>{renderSlots}</Loadable>
               ) : (
                 <PageLoader label="Finding open times…" />
               )}
@@ -140,7 +147,6 @@ export default function BookAppointmentPage() {
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
               />
-
               <Button size="lg" onClick={handleBook} loading={booking.loading}>
                 Book this appointment
               </Button>
