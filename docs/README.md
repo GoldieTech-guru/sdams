@@ -2,7 +2,7 @@
 
 A full-stack web application where people book appointments and submit supporting documents, and staff review those documents and manage the schedule. It is built to show secure, reliable engineering: concurrency-safe booking, private file handling, role-based access, an append-only audit log, and automated testing at every level.
 
-> **SDAMS is an independent portfolio project.** It is not affiliated with any government, embassy, or agency. All data in it is fictional. Please do not enter real personal documents.
+> **SDAMS is an independent portfolio project.** It is not affiliated with any government, or agency.
 
 ## Features
 

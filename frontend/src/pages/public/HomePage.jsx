@@ -106,7 +106,7 @@ export default function HomePage() {
               </LinkButton>
             </div>
             <p className="mt-6 text-sm text-ink-faint">
-              This is an independent portfolio project. Everything in it is fictional.
+              This is an independent portfolio project.
             </p>
           </div>
           <SamplePreview />

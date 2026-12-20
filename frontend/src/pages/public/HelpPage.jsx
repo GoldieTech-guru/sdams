@@ -28,7 +28,7 @@ const FAQ = [
   },
   {
     q: 'Is this a real government service?',
-    a: 'No. SDAMS is an independent portfolio project. It is not affiliated with any government, embassy, or agency, and all data in it is fictional.',
+    a: 'No. SDAMS is an independent portfolio project.',
   },
 ];
 

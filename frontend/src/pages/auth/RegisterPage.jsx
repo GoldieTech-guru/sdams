@@ -46,8 +46,7 @@ export default function RegisterPage() {
       <p className="mt-2 text-ink-soft">It takes about a minute.</p>
 
       <Alert variant="info" className="mt-6">
-        This is a demonstration. Please use made-up details and do not enter real personal
-        information.
+        please enter your details below.
       </Alert>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
