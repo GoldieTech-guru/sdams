@@ -43,8 +43,11 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('Password'), 'a-password');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(login).toHaveBeenCalledWith({ email: 'person@example.com', password: 'a-password' });
-  });
+    expect(login).toHaveBeenCalledWith({
+      email: 'person@example.com',
+      password: 'a-password',
+      portal: 'applicant',
+    });  });
 
   it('shows the server\'s message when sign-in fails', async () => {
     const user = userEvent.setup();

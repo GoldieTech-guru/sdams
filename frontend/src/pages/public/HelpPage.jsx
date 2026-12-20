@@ -20,15 +20,23 @@ const FAQ = [
   },
   {
     q: 'My document was rejected. What now?',
-    a: 'Read the reviewer\'s note, then upload a corrected file as a replacement. Your earlier version stays on record, and the new one goes back into the review queue.',
+    a: "Read the reviewer's note, then upload a corrected file as a replacement. Your earlier version stays on record, and the new one goes back into the review queue.",
   },
   {
     q: 'Which time zone are times shown in?',
     a: 'Lagos time (West Africa Time) everywhere in the app.',
   },
   {
-    q: 'Is this a real government service?',
-    a: 'No. SDAMS is an independent portfolio project.',
+    q: 'I work for the organisation. Where do I sign in?',
+    a: (
+      <>
+        Verification officers and administrators sign in on the{' '}
+        <Link to="/staff" className="font-medium text-brand-800 underline underline-offset-4">
+          staff sign-in page
+        </Link>
+        . Your account is created for you by an administrator.
+      </>
+    ),
   },
 ];
 
@@ -40,7 +48,7 @@ export default function HelpPage() {
       <h1 className="text-4xl font-semibold tracking-tight">Help</h1>
       <p className="mt-4 text-lg text-ink-soft">Answers to common questions.</p>
 
-      <div className="mt-10 divide-y divide-line rounded-lg border border-line bg-white">
+      <div className="mt-10 divide-y divide-line rounded-xl border border-line bg-white shadow-sm shadow-brand-900/5">
         {FAQ.map((item) => (
           <details key={item.q} className="group p-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
@@ -49,7 +57,7 @@ export default function HelpPage() {
                 +
               </span>
             </summary>
-            <p className="mt-3 text-ink-soft">{item.a}</p>
+            <div className="mt-3 text-ink-soft">{item.a}</div>
           </details>
         ))}
       </div>

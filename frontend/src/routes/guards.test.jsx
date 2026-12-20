@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth';
 vi.mock('../hooks/useAuth');
 
 const applicant = { status: 'authenticated', user: { role: 'APPLICANT', fullName: 'Ada Applicant' } };
+const justSignedIn = { ...applicant, justSignedIn: true };
 const admin = { status: 'authenticated', user: { role: 'ADMIN', fullName: 'Ada Admin' } };
 
 function renderRequireAuth(auth) {
@@ -73,13 +74,23 @@ describe('GuestRoute', () => {
     expect(screen.getByText('Login screen')).toBeInTheDocument();
   });
 
-  it('sends a signed-in user to their own home', () => {
-    renderGuest(applicant, '/login');
+  it('forwards someone who has just submitted the form to their own home', () => {
+    renderGuest(justSignedIn, '/login');
     expect(screen.getByText('Applicant home')).toBeInTheDocument();
   });
 
+  it('tells anyone else who is already signed in, instead of redirecting silently', () => {
+    renderGuest(applicant, '/login');
+
+    expect(screen.getByRole('heading', { name: /already signed in/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continue to your dashboard' })).toHaveAttribute('href', '/app');
+    expect(screen.getByRole('button', { name: /sign out and use a different account/i })).toBeInTheDocument();
+    expect(screen.queryByText('Login screen')).not.toBeInTheDocument();
+    expect(screen.queryByText('Applicant home')).not.toBeInTheDocument();
+  });
+
   it('returns people to where they were headed, if it is inside their area', () => {
-    useAuth.mockReturnValue(applicant);
+    useAuth.mockReturnValue(justSignedIn);
     render(
       <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/app/documents' } } }]}>
         <Routes>
@@ -93,8 +104,8 @@ describe('GuestRoute', () => {
     expect(screen.getByText('Applicant documents')).toBeInTheDocument();
   });
 
-  it('ignores a saved destination outside the user\'s own area', () => {
-    useAuth.mockReturnValue(applicant);
+  it("ignores a saved destination outside the user's own area", () => {
+    useAuth.mockReturnValue(justSignedIn);
     render(
       <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/admin' } } }]}>
         <Routes>

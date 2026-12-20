@@ -67,8 +67,7 @@ test('an admin can create a staff account, that person can sign in, and it can b
   // The new officer signs in on another device.
   const officerContext = await newContext(browser);
   const officer = await officerContext.newPage();
-  await signInViaUi(officer, email, STRONG_PASSWORD);
-  await expect(officer).toHaveURL(/\/review$/);
+  await signInViaUi(officer, email, STRONG_PASSWORD, { staff: true });  await expect(officer).toHaveURL(/\/review$/);
 
   // The admin deactivates the account.
   await page.getByLabel('Search name or email').fill(email);

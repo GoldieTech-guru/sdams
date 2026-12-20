@@ -16,8 +16,9 @@ test.describe('registration and sessions', () => {
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Ada' })).toBeVisible();
 
-        await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/$/);
+    // The header offers "Sign in" only once the session has really ended on the server.
     await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
 
     await page.goto('/app');
@@ -77,15 +78,35 @@ for (const [role, home] of [
   ['officer', '/review'],
   ['applicant', '/app'],
 ]) {
-  test.describe(`signed in as ${role}`, () => {
+  test.describe(`already signed in as ${role}`, () => {
     test.use({ storageState: STATE[role] });
 
-    test(`is taken to ${home} instead of the sign-in page`, async ({ page }) => {
+    test('the sign-in page says so and offers the dashboard', async ({ page }) => {
       await page.goto('/login');
+      await expect(page.getByRole('heading', { level: 1, name: /already signed in/i })).toBeVisible();
+
+      await page.getByRole('link', { name: 'Continue to your dashboard' }).click();
       await expect(page).toHaveURL(new RegExp(`${home}$`));
     });
   });
 }
+
+test.describe('switching accounts', () => {
+  test.use({ storageState: STATE.applicant });
+
+  test('an applicant who opens the staff page can sign out and use the staff form', async ({ page }) => {
+    await page.goto('/staff');
+    await expect(page.getByRole('heading', { level: 1, name: /already signed in/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /sign out and use a different account/i }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Staff sign in' })).toBeVisible();
+
+    await page.getByLabel('Email address').fill(ACCOUNTS.admin);
+    await page.getByLabel('Password', { exact: true }).fill(DEMO_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+  });
+});
 
 for (const [role, path] of [
   ['applicant', '/admin'],

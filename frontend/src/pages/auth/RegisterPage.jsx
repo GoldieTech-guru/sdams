@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Bell, CalendarCheck, FileCheck2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import AuthShell from '../../components/AuthShell';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import PasswordField from '../../components/ui/PasswordField';
@@ -10,6 +12,12 @@ import { applyFieldErrors, parseApiError } from '../../api/errors';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { registerSchema } from '../../validation/auth';
+
+const POINTS = [
+  { Icon: CalendarCheck, text: 'Book an appointment in a few clicks.' },
+  { Icon: FileCheck2, text: 'Submit your documents and see exactly where each one stands.' },
+  { Icon: Bell, text: 'Be told straight away when something needs your attention.' },
+];
 
 export default function RegisterPage() {
   useDocumentTitle('Create an account');
@@ -41,15 +49,13 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Create an account</h1>
-      <p className="mt-2 text-ink-soft">It takes about a minute.</p>
-
-      <Alert variant="info" className="mt-6">
-        please enter your details below.
-      </Alert>
-
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
+    <AuthShell
+      title="Create an account"
+      subtitle="It takes about a minute."
+      panelTitle="Get started today"
+      points={POINTS}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
         {formError && <Alert variant="error">{formError}</Alert>}
 
         <TextField
@@ -90,6 +96,6 @@ export default function RegisterPage() {
           Sign in
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

@@ -1,7 +1,9 @@
+import { CalendarCheck, FileLock2, History, ShieldCheck } from 'lucide-react';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const SECTIONS = [
   {
+    Icon: ShieldCheck,
     title: 'Your account and sessions',
     points: [
       'Passwords are never stored. Only a one-way hash is kept, and passwords must be at least 12 characters.',
@@ -11,6 +13,7 @@ const SECTIONS = [
     ],
   },
   {
+    Icon: FileLock2,
     title: 'Your documents',
     points: [
       'Only PDF, JPEG, and PNG files up to 5 MB are accepted, and the file itself is inspected. A renamed file is refused.',
@@ -20,6 +23,7 @@ const SECTIONS = [
     ],
   },
   {
+    Icon: CalendarCheck,
     title: 'Appointments',
     points: [
       'A time slot can be held by only one person. This is enforced by the database itself, even if two people click at the same instant.',
@@ -27,6 +31,7 @@ const SECTIONS = [
     ],
   },
   {
+    Icon: History,
     title: 'Accountability',
     points: [
       'Sign-ins, uploads, downloads, review decisions, and administrator actions are recorded in an audit log.',
@@ -40,20 +45,29 @@ export default function SecurityPage() {
   useDocumentTitle('Security and privacy');
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
       <h1 className="text-4xl font-semibold tracking-tight">Security and privacy</h1>
-      <p className="mt-4 text-lg text-ink-soft">
+      <p className="mt-4 max-w-2xl text-lg text-ink-soft">
         A plain-language summary of how SDAMS protects the information you give it.
       </p>
 
-      <div className="mt-10 space-y-10">
-        {SECTIONS.map((section) => (
-          <section key={section.title} aria-labelledby={section.title.replace(/\s+/g, '-')}>
-            <h2 id={section.title.replace(/\s+/g, '-')} className="text-2xl font-semibold">
-              {section.title}
-            </h2>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        {SECTIONS.map(({ Icon, title, points }, index) => (
+          <section
+            key={title}
+            aria-labelledby={`security-${index}`}
+            className="rounded-xl border border-line bg-white p-6 shadow-sm shadow-brand-900/5"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-800">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 id={`security-${index}`} className="text-xl font-semibold">
+                {title}
+              </h2>
+            </div>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-ink-soft marker:text-brand-400">
-              {section.points.map((point) => (
+              {points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
             </ul>
@@ -61,13 +75,11 @@ export default function SecurityPage() {
         ))}
       </div>
 
-      <section className="mt-12 rounded-lg border border-accent-400/50 bg-accent-100/50 p-6">
-        <h2 className="text-xl font-semibold">What this demonstration does not include</h2>
+      <section className="mt-10 rounded-2xl border border-line bg-brand-50 p-6 sm:p-8">
+        <h2 className="text-xl font-semibold">On the roadmap</h2>
         <p className="mt-2 text-ink-soft">
-          SDAMS is a portfolio project, and we would rather be clear about its limits. It does not
-          scan uploaded files for malware, does not encrypt stored files, and does not send email
-          or text messages. A real deployment would need all three, along with a formal data
-          retention policy. All data here is fictional. Please do not enter real personal documents.
+          We keep strengthening SDAMS. Next on the list: email notifications, two-factor sign-in for
+          staff, malware scanning and encryption for stored files, and a formal data-retention policy.
         </p>
       </section>
     </div>

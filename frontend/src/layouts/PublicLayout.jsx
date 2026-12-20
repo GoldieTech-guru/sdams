@@ -7,6 +7,7 @@ import ScrollToTop from '../components/ScrollToTop';
 import LinkButton from '../components/ui/LinkButton';
 import { useAuth } from '../hooks/useAuth';
 import { homeFor } from '../utils/roles';
+import { BRAND_GRADIENT } from '../utils/theme';
 
 const LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -16,8 +17,12 @@ const LINKS = [
 
 const navClass = ({ isActive }) =>
   `rounded px-3 py-2 text-sm font-medium ${
-    isActive ? 'text-brand-900 underline decoration-accent-400 decoration-2 underline-offset-8' : 'text-ink-soft hover:text-brand-900'
+    isActive
+      ? 'text-brand-900 underline decoration-accent-400 decoration-2 underline-offset-8'
+      : 'text-ink-soft hover:text-brand-900'
   }`;
+
+const footerLink = 'text-brand-100 hover:text-white focus-visible:outline-white';
 
 export default function PublicLayout() {
   const [open, setOpen] = useState(false);
@@ -29,7 +34,7 @@ export default function PublicLayout() {
       <SkipLink />
       <ScrollToTop />
 
-      <header className="border-b border-line bg-white/80 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" aria-label="SDAMS home" className="rounded">
             <Logo />
@@ -107,26 +112,60 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:justify-between">
-          <div className="max-w-sm">
-            <Logo />
-            <p className="mt-3 text-sm text-ink-soft">
-              An independent portfolio project. It is not affiliated with any government, embassy,
-              or agency, and all data in it is fictional.
+      <footer className="text-brand-100" style={{ backgroundImage: BRAND_GRADIENT }}>
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+          <div>
+            <div className="inline-block rounded-lg bg-white px-3 py-2">
+              <Logo />
+            </div>
+            <p className="mt-4 max-w-xs text-sm">
+              Book appointments, submit documents, and follow every review in one secure place.
             </p>
           </div>
-          <nav aria-label="Footer" className="flex gap-6 text-sm text-ink-soft">
-            <Link to="/security" className="hover:text-brand-900">
-              Security
-            </Link>
-            <Link to="/help" className="hover:text-brand-900">
-              Help
-            </Link>
-            <Link to="/login" className="hover:text-brand-900">
-              Sign in
-            </Link>
+
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm md:col-span-2 md:max-w-md md:justify-self-end">
+            <div>
+              <p className="font-semibold text-white">Explore</p>
+              <ul className="mt-3 space-y-2">
+                <li>
+                  <Link to="/security" className={footerLink}>
+                    Security
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/help" className={footerLink}>
+                    Help
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p className="font-semibold text-white">Sign in</p>
+              <ul className="mt-3 space-y-2">
+                <li>
+                  <Link to="/login" className={footerLink}>
+                    Applicant sign in
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/staff" className={footerLink}>
+                    Staff sign in
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/register" className={footerLink}>
+                    Create an account
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </nav>
+        </div>
+
+        <div className="border-t border-white/10">
+          <p className="mx-auto max-w-6xl px-4 py-5 text-sm sm:px-6">
+            SDAMS is a demonstration system. All data shown is fictional.
+          </p>
         </div>
       </footer>
     </div>

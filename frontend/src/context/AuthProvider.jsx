@@ -4,16 +4,24 @@ import * as authApi from '../api/auth';
 import { setCsrfToken, setUnauthorizedHandler } from '../api/client';
 
 export default function AuthProvider({ children }) {
-  const [state, setState] = useState({ status: 'loading', user: null });
+  // justSignedIn: the person has just submitted a sign-in or register form. It lets the
+  // sign-in pages forward them to their dashboard once, without ever silently signing
+  // anybody in when they come back to those pages later.
+  const [state, setState] = useState({ status: 'loading', user: null, justSignedIn: false });
 
-  const startSession = useCallback(({ user, csrfToken }) => {
+  const startSession = useCallback(({ user, csrfToken }, justSignedIn = false) => {
     setCsrfToken(csrfToken);
-    setState({ status: 'authenticated', user });
+    setState({ status: 'authenticated', user, justSignedIn });
   }, []);
 
   const clearSession = useCallback(() => {
     setCsrfToken(null);
-    setState({ status: 'anonymous', user: null });
+    setState({ status: 'anonymous', user: null, justSignedIn: false });
+  }, []);
+
+  // Called once the dashboard has appeared, so the sign-in pages stop forwarding.
+  const acknowledgeSignIn = useCallback(() => {
+    setState((current) => (current.justSignedIn ? { ...current, justSignedIn: false } : current));
   }, []);
 
   // On first load (and after a page refresh), ask the server who we are.
@@ -41,7 +49,7 @@ export default function AuthProvider({ children }) {
   const login = useCallback(
     async (credentials) => {
       const data = await authApi.login(credentials);
-      startSession(data);
+      startSession(data, true);
       return data.user;
     },
     [startSession],
@@ -50,7 +58,7 @@ export default function AuthProvider({ children }) {
   const register = useCallback(
     async ({ fullName, email, password }) => {
       await authApi.register({ fullName, email, password });
-      return login({ email, password });
+      return login({ email, password, portal: 'applicant' });
     },
     [login],
   );
@@ -64,8 +72,8 @@ export default function AuthProvider({ children }) {
   }, [clearSession]);
 
   const value = useMemo(
-    () => ({ ...state, login, register, logout }),
-    [state, login, register, logout],
+    () => ({ ...state, login, register, logout, acknowledgeSignIn }),
+    [state, login, register, logout, acknowledgeSignIn],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

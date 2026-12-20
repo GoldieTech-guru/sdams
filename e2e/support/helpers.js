@@ -35,8 +35,8 @@ async function registerViaUi(page, { fullName, email, password = STRONG_PASSWORD
   await expect(page).toHaveURL(/\/app$/);
 }
 
-async function signInViaUi(page, email, password) {
-  await page.goto('/login');
+async function signInViaUi(page, email, password, { staff = false } = {}) {
+  await page.goto(staff ? '/staff' : '/login');
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();

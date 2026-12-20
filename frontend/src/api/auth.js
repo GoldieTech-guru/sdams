@@ -5,8 +5,9 @@ export async function me() {
   return res.data.data;
 }
 
-export async function login({ email, password }) {
-  const res = await api.post('/auth/login', { email, password });
+// portal: 'applicant' or 'staff', whichever sign-in page the person used.
+export async function login({ email, password, portal }) {
+  const res = await api.post('/auth/login', { email, password, portal });
   return res.data.data;
 }
 

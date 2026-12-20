@@ -9,6 +9,7 @@ import HelpPage from './pages/public/HelpPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AccountPage from './pages/AccountPage';
 import DashboardPage from './pages/app/DashboardPage';
 import AppointmentsPage from './pages/app/AppointmentsPage';
 import BookAppointmentPage from './pages/app/BookAppointmentPage';
@@ -25,7 +26,6 @@ import TypesPage from './pages/admin/TypesPage';
 import SlotsPage from './pages/admin/SlotsPage';
 import AuditLogPage from './pages/admin/AuditLogPage';
 import ReportsPage from './pages/admin/ReportsPage';
-import AccountPage from './pages/AccountPage';
 
 export default function App() {
   return (
@@ -36,6 +36,7 @@ export default function App() {
         <Route path="help" element={<HelpPage />} />
         <Route element={<GuestRoute />}>
           <Route path="login" element={<LoginPage />} />
+          <Route path="staff" element={<LoginPage staff />} />
           <Route path="register" element={<RegisterPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
@@ -49,7 +50,6 @@ export default function App() {
           <Route path="appointments/:id" element={<AppointmentDetailPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="documents/:id" element={<DocumentDetailPage />} />
-          <Route path="account" element={<AccountPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="account" element={<AccountPage />} />
         </Route>
@@ -75,6 +75,7 @@ export default function App() {
           <Route path="audit" element={<AuditLogPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="account" element={<AccountPage />} />
         </Route>
       </Route>
     </Routes>

@@ -5,6 +5,12 @@ const { createSession } = require('../utils/session');
 const { PUBLIC_USER_SELECT } = require('../utils/publicUser');
 const { recordAudit } = require('./audit.service');
 
+// Shown only after the password was correct, so it reveals nothing to someone guessing.
+const WRONG_PORTAL_MESSAGES = {
+  applicant: 'This is a staff account. Please use the staff sign in page.',
+  staff: 'This page is for staff accounts. Please use the applicant sign in page.',
+};
+
 async function register({ fullName, email, password }, ctx) {
   const passwordHash = await hashPassword(password);
 
@@ -16,13 +22,7 @@ async function register({ fullName, email, password }, ctx) {
         select: PUBLIC_USER_SELECT,
       });
       await recordAudit(
-        {
-          actorId: user.id,
-          action: 'USER_REGISTERED',
-          targetType: 'USER',
-          targetId: user.id,
-          ipAddress: ctx.ip,
-        },
+        { actorId: user.id, action: 'USER_REGISTERED', targetType: 'USER', targetId: user.id, ipAddress: ctx.ip },
         tx,
       );
       return user;
@@ -37,14 +37,14 @@ async function register({ fullName, email, password }, ctx) {
   }
 }
 
-async function login({ email, password }, ctx) {
+// "portal" says which sign-in page was used. When it is given, staff accounts may only use
+// the staff page and applicants only the applicant page. Without it there is no restriction,
+// which keeps scripts and tests simple. Roles are enforced on every request either way.
+async function login({ email, password, portal }, ctx) {
   const user = await prisma.user.findUnique({ where: { email } });
 
   // Always do one bcrypt comparison, even for unknown emails.
-  const passwordOk = await verifyPassword(
-    password,
-    user ? user.passwordHash : await getDummyHash(),
-  );
+  const passwordOk = await verifyPassword(password, user ? user.passwordHash : await getDummyHash());
 
   if (!user || !passwordOk) {
     await recordAudit({
@@ -65,11 +65,21 @@ async function login({ email, password }, ctx) {
       metadata: { reason: 'ACCOUNT_DEACTIVATED' },
       ipAddress: ctx.ip,
     });
-    throw new AppError(
-      403,
-      'ACCOUNT_DISABLED',
-      'This account has been deactivated. Please contact support.',
-    );
+    throw new AppError(403, 'ACCOUNT_DISABLED', 'This account has been deactivated. Please contact support.');
+  }
+
+  if (portal) {
+    const isStaffAccount = user.role !== 'APPLICANT';
+    if ((portal === 'staff') !== isStaffAccount) {
+      await recordAudit({
+        action: 'LOGIN_BLOCKED',
+        targetType: 'USER',
+        targetId: user.id,
+        metadata: { reason: 'WRONG_PORTAL', portal },
+        ipAddress: ctx.ip,
+      });
+      throw new AppError(403, 'WRONG_PORTAL', WRONG_PORTAL_MESSAGES[portal]);
+    }
   }
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
@@ -98,6 +108,7 @@ async function logout(user, ctx) {
     ipAddress: ctx.ip,
   });
 }
+
 async function changePassword({ userId, currentPassword, newPassword }, ctx) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   const currentIsRight = await verifyPassword(currentPassword, user.passwordHash);
