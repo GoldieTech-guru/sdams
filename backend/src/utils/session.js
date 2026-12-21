@@ -29,7 +29,7 @@ function cookieOptions() {
   return {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'none',
+    sameSite: 'lax',
     path: '/',
   };
 }
