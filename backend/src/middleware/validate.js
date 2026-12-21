@@ -1,7 +1,4 @@
 const AppError = require('../utils/AppError');
-
-// Validates req.body (or req.params) with a Zod schema. The cleaned result is
-// available to controllers as req.valid.body / req.valid.params.
 function validate(schema, source = 'body') {
   return (req, _res, next) => {
     const result = schema.safeParse(req[source] ?? {});

@@ -9,7 +9,6 @@ const { queueQuery, decisionSchema, assignSchema } = require('../validators/revi
 
 const router = express.Router();
 
-// Everything here is for staff.
 router.use(authenticate, requireRole('ADMIN', 'VERIFICATION_OFFICER'));
 
 router.get('/queue', validate(queueQuery, 'query'), ctrl.queue);

@@ -1,6 +1,5 @@
 const AppError = require('../utils/AppError');
 
-// Use after authenticate: requireRole('ADMIN') or requireRole('ADMIN', 'VERIFICATION_OFFICER')
 function requireRole(...allowedRoles) {
   return (req, _res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {

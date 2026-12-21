@@ -2,8 +2,6 @@ const multer = require('multer');
 const AppError = require('../utils/AppError');
 const rules = require('../config/rules');
 
-// Files are held in memory (5 MB at most) so we can inspect the bytes
-// BEFORE anything is written to disk.
 const uploader = multer({
   storage: multer.memoryStorage(),
   limits: {

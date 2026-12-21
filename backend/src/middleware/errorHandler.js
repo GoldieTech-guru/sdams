@@ -7,7 +7,6 @@ function notFound(req, res) {
   });
 }
 
-// Express recognises error handlers by their four arguments, so _next must stay.
 function errorHandler(err, _req, res, next) {
   if (res.headersSent) return next(err);
 

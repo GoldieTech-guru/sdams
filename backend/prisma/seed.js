@@ -4,7 +4,6 @@ const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-// DEVELOPMENT ONLY. Change or remove these accounts before any public deployment.
 const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD || 'Demo-Passw0rd!2026';
 const BCRYPT_ROUNDS = 12;
 

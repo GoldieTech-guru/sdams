@@ -14,8 +14,6 @@ const {
 } = require('../validators/admin.validators');
 
 const router = express.Router();
-
-// Everything below is for signed-in admins only.
 router.use(authenticate, requireRole('ADMIN'), requireCsrf);
 
 router.get('/users', validate(userListQuery, 'query'), ctrl.listUsers);

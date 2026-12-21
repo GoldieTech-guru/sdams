@@ -15,7 +15,6 @@ router.use(authenticate);
 
 router.get('/', validate(documentListQuery, 'query'), ctrl.list);
 
-// Sign-in, role, and CSRF are checked BEFORE the file body is read.
 router.post(
   '/',
   requireRole('APPLICANT'),

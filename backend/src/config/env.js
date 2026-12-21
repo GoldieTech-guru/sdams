@@ -11,10 +11,7 @@ const envSchema = z.object({
     .min(32, 'JWT_SECRET must be at least 32 characters')
     .refine((v) => !v.startsWith('CHANGE_ME'), 'JWT_SECRET is still the placeholder; generate a real one'),
   SESSION_HOURS: z.coerce.number().int().min(1).max(72).default(8),
-  // How many reverse proxies sit in front of the API (0 when none).
-  // Needed so req.ip is the real client, which rate limiting and the audit log rely on.
-  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
-  // Defaults to true in production. Set to false ONLY for a plain-HTTP local demo.
+ 
   COOKIE_SECURE: z.enum(['true', 'false']).optional(),
 });
 

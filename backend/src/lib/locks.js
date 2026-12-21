@@ -1,14 +1,8 @@
-const AppError = require('../utils/AppError');
-
-// Row locks for use inside a transaction.
-// ALWAYS take them in this order: user -> appointment -> document -> slots (sorted by id).
-// A fixed order means two transactions can never wait on each other forever.
 
 async function lockUser(tx, userId) {
   await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
 }
 
-// Pass applicantId to also enforce ownership: no row means "not found".
 async function lockAppointment(tx, id, applicantId = null) {
   const rows = applicantId
     ? await tx.$queryRaw`SELECT "id" FROM "appointments" WHERE "id" = ${id} AND "applicantId" = ${applicantId} FOR UPDATE`
